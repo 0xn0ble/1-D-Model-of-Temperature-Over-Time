@@ -1,0 +1,175 @@
+RIVERS STATE UNIVERSITY
+NKPOLU-OROWORUKWO, PORT HARCOURT
+
+
+
+FACULTY OF ENGINEERING 
+DEPARTMENT OF COMPUTER ENGINEERING
+
+
+Course Code: CEN 302
+Course Title: Numerical Computation
+PROJECT GROUP 9
+
+IMPLEMENTATION OF A SIMPLIFIED 1D MODEL OF TEMPERATURE CHANGE OVER TIME
+
+
+
+
+
+Group Members
+Name					Mat. No		Serial No
+Mgbah Esmond Chituru 			DE.2022/3463 	No. 052
+Namenelubabari Noble lucky 		DE.2022/3454 	No. 041
+Joshua Tari Lucken 			DE 2022/3571 	No. 099
+Koko Victor Tamunoitelema 		DE.2022/3526 	No. 005
+Naomi Ayebaekipreye Isaac 		DE.2022/3529 	No. 108
+Mac-Horsfall Benjamin Opubo 		DE.2022/9310 	No. 023
+Mustapha Damilola Zechariah 		DE 2022/3610 	No. 062
+Madubike Amarachi Princess 		DE.2022/3630 	No. 014
+Mballey Brownson Mene 			DE.2022/3516 	No. 021
+Mgbakiri Daniel Chimeka 		DE.2022/3535 	No. 152
+
+
+Introduction
+Weather prediction is one of the most important applications of numerical modelling, where physical processes are simulated using mathematical equations. In simplified form, temperature change in a region can be described by the one-dimensional (1D) heat equation, which models the diffusion of heat over time.
+This project implements a 1D finite difference solution to the heat equation using Python. Although the model is highly simplified compared to real weather prediction systems—which involve multiple coupled partial differential equations (PDEs) in three dimensions—it captures the basic principle of temperature diffusion and serves as an introduction to numerical weather models.
+
+Governing Equation
+The 1D heat equation is given as:
+? T/? t=alpha?(?^2  T/? x^2 )
+Where:
+* T(x,t)T(x,t) = temperature at position xx and time tt
+* ?\alpha = thermal diffusivity of the medium 2.0?10^(-5)  m^2?s textforairat20^? C
+* xx = spatial coordinate
+* tt = time coordinate
+This equation states that the rate of change of temperature in time is proportional to the curvature of the temperature profile in space.
+
+Numerical Methodology
+Discretization
+The spatial domain of length L is divided into N grid points with spacing ?x\Delta x. The time domain is divided into steps of size ?t\Delta t.
+The second derivative is approximated using a central difference scheme:
+?^2  T/? x^2?(T_(i+1)^n-2T_i^n+T_(i-1)^n)/(?x)^2 
+Substituting this into the heat equation gives the update formula:
+T_i^(n+1)=T_i^n+??(T_(i+1)^n-2T_i^n+T_(i-1)^n )
+where
+?=(???t)/(?x)^2 
+Stability Condition
+For stability of the finite difference method:
+?t?(?x)^2/2?
+To ensure robustness, a safety factor of 0.4 was applied in the code instead of the theoretical 0.5.
+
+Boundary and Initial Conditions
+* Boundary Conditions: Insulated ends were assumed, meaning no heat flux at the boundaries. This corresponds to Neumann boundary conditions:
+      T_0=T_1,T_N=T_(N-1)
+* Initial Condition: The domain was initialized with a uniform temperature of 10?. A localized hotspot of 20? was introduced at the center of the domain to observe the diffusion process.
+
+
+Implementation
+The program was implemented in Python with the following key features:
+1. User inputs: domain length (L), spatial step size (?x), and number of simulation steps.
+2. Calculation of stability parameters (?t, ?).
+3. Iterative finite difference update of the temperature field.
+4. Application of Neumann boundary conditions at each timestep.
+5. Visualization of the evolving temperature profile using matplotlib.
+
+Code
+1D model of temperature change over time using the heat equation:
+?T/?t = ? ?²T/?x²
+where:
+? = thermal diffusivity (2.0e-5 m²/s for air at 20°C)
+T = temperature
+t = time
+x = spatial coordinate
+"""
+import matplotlib.pyplot as plt
+# Thermal diffusivity of air at 20°C (m²/s)
+? = 2.0e-5
+# Get simulation parameters from user
+while True:
+try:
+L = float(input("Length of domain (m): "))
+if L <= 0:
+print("Length must be positive. Try again.")
+continue
+?x = float(input("Spatial step size ?x (cm): "))
+if ?x <= 0 or ?x > L:
+print(f"?x must be positive and less than {L}. Try again.")
+continue
+total_steps = int(input("Total simulation steps: "))
+if total_steps <= 0:
+print("Number of steps must be positive. Try again.")
+continue
+break
+except ValueError:
+print("Please enter a valid number.")
+# Calculate grid parameters
+N = int(L / ?x) + 1 # Number of grid points
+# Ensure stability: ?t <= 0.5 * (?x² / ?)
+# Using a safety factor of 0.4 instead of 0.5 for extra stability
+?t = 0.4 * (?x**2 / ?)
+? = ? * ?t / (?x**2) # Diffusion number
+print(f"Time step ?t = {?t:.4f} s")
+print(f"Diffusion number ? = {?:.4f}")
+print(f"Simulation duration = {total_steps * ?t:.2f} s")
+# Initialize spatial grid and temperature field
+x = [i * ?x for i in range(N)]
+T = [10.0 for _ in range(N)] # Initial temperature
+# Create a hot spot in the center
+center_index = N // 2
+T[center_index] = 20.0
+# Set up plot
+plt.ion() 
+fig, ax = plt.subplots()
+line, = ax.plot(x, T)
+ax.set_xlabel("Position (m)")
+ax.set_ylabel("Temperature (°C)")
+ax.set_title("1D Heat Diffusion Simulation")
+ax.grid(True)
+# Main simulation loop
+for step in range(total_steps):
+T_new = T.copy() # Create a copy for the new temperature field
+# Update interior points using finite difference method
+for i in range(1, N-1):
+T_new[i] = T[i] + ? * (T[i+1] - 2*T[i] + T[i-1])
+# Apply Neumann boundary conditions (zero flux)
+T_new[0] = T_new[1] # Left boundary
+T_new[-1] = T_new[-2] # Right boundary
+T = T_new # Update temperature field for next iteration
+# Update plot every 5 steps
+if step % 5 == 0:
+line.set_ydata(T)
+ax.relim()
+ax.autoscale_view()
+ax.set_title(f"Step {step}/{total_steps}, Time = {step*?t:.2f} s")
+fig.canvas.draw()
+fig.canvas.flush_events()
+plt.pause(0.01)
+# Final plot
+plt.ioff() 
+plt.figure(figsize=(10, 6))
+plt.plot(x, T)
+plt.xlabel("Position (m)")
+plt.ylabel("Temperature (°C)")
+plt.title(f"Final Temperature Distribution after {total_steps} steps\n"
+f"(Total time = {total_steps*?t:.2f} s, ?x = {?x} cm, ?t = {?t:.4f} s)")
+plt.grid(True)
+plt.show()
+
+Results
+* Initially, the system shows a uniform temperature field with a single elevated hotspot in the center.
+* As time progresses, heat diffuses outward from the center, gradually flattening the temperature profile.
+* Due to the insulated boundary conditions, total energy is conserved; instead of decaying to zero, the system approaches a uniform equilibrium temperature.
+* The plots generated during the simulation clearly show the spreading of the central hotspot, validating the finite difference model of diffusion.
+
+Applications
+Although simplified, this model demonstrates the core ideas of numerical weather prediction. Applications include:
+* Meteorology: Modeling temperature diffusion as part of weather simulations.
+* Environmental Science: Studying heat transfer in soil or atmosphere.
+* Engineering Education: Teaching PDEs and numerical methods.
+* Computational Science: Demonstrating stability conditions and boundary treatments in numerical schemes.
+
+Conclusion
+This project implemented a simplified numerical weather model using the finite difference solution of the 1D heat equation. The simulation successfully demonstrated diffusion processes, with results consistent with theoretical expectations.
+While the model is limited (1D, single physical process, idealized conditions), it provides a foundation for understanding more complex weather prediction models, which involve multiple coupled PDEs (e.g., Navier–Stokes, thermodynamics, radiation transfer) in two or three dimensions.
+This work highlights how numerical methods can be applied to environmental and meteorological problems, bridging the gap between theory and practical simulation.
